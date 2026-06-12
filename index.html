@@ -1,0 +1,1397 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="현재 날씨 정보에 기반해 감각적이고 완벽한 오늘 하루의 옷차림을 추천하는 날씨 맞춤형 코디 가이드, AuraWear">
+    <meta name="keywords" content="날씨, 옷차림 추천, 기온별 옷차림, 오늘 뭐 입지, 날씨 코디, AuraWear, 패션 가이드">
+    <meta name="author" content="AuraWear Team">
+    <title>AuraWear - 날씨 맞춤형 옷차림 추천</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* CSS Variables for design system */
+        :root {
+            --font-display: 'Outfit', 'Noto Sans KR', sans-serif;
+            --font-sans: 'Inter', 'Noto Sans KR', sans-serif;
+            
+            /* Gradient variables for different weather states */
+            --bg-default: linear-gradient(135deg, #1e1b4b 0%, #311042 50%, #0f172a 100%);
+            --bg-hot: linear-gradient(135deg, #f97316 0%, #e11d48 50%, #7c2d12 100%);
+            --bg-warm: linear-gradient(135deg, #0d9488 0%, #10b981 50%, #064e3b 100%);
+            --bg-cool: linear-gradient(135deg, #0284c7 0%, #4f46e5 50%, #1e1b4b 100%);
+            --bg-cold: linear-gradient(135deg, #2563eb 0%, #1d4ed8 50%, #0f172a 100%);
+            --bg-rain: linear-gradient(135deg, #334155 0%, #475569 50%, #0f172a 100%);
+            --bg-snow: linear-gradient(135deg, #67e8f9 0%, #a5f3fc 50%, #334155 100%);
+
+            --glass-bg: rgba(15, 23, 42, 0.55);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --glass-highlight: rgba(255, 255, 255, 0.15);
+            
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --accent-glow: 0px 8px 32px rgba(99, 102, 241, 0.3);
+            
+            --transition-speed: 0.8s;
+        }
+
+        /* Basic resets */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            color: var(--text-primary);
+            min-height: 100vh;
+            background: var(--bg-default);
+            background-size: 400% 400%;
+            animation: gradientMove 20s ease infinite;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow-x: hidden;
+            transition: background var(--transition-speed) cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Dynamic background animations */
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Layout Container */
+        .app-container {
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        /* Premium Navigation / Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            margin-bottom: 1rem;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            fill: url(#logoGradient);
+            filter: drop-shadow(0 0 8px rgba(129, 140, 248, 0.6));
+        }
+
+        .logo-text {
+            font-family: var(--font-display);
+            font-size: 1.8rem;
+            font-weight: 800;
+            letter-spacing: -0.05em;
+            background: linear-gradient(135deg, #a5b4fc 0%, #e0e7ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .settings-btn {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 50%;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .settings-btn:hover {
+            border-color: var(--glass-highlight);
+            transform: rotate(45deg);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .settings-btn svg {
+            width: 20px;
+            height: 20px;
+            fill: var(--text-primary);
+        }
+
+        /* Glassmorphism Cards styling */
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.25);
+            padding: 2rem;
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), 
+                        box-shadow 0.4s ease, 
+                        border-color 0.4s ease;
+        }
+
+        .glass-card:hover {
+            border-color: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 20px 50px 0 rgba(0, 0, 0, 0.35);
+        }
+
+        /* Controls Section (Search & Mode Toggle) */
+        .control-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .search-row {
+            display: flex;
+            gap: 1rem;
+            width: 100%;
+        }
+
+        .search-box {
+            position: relative;
+            flex-grow: 1;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 1.1rem 1.5rem 1.1rem 3.2rem;
+            font-family: var(--font-sans);
+            font-size: 1.05rem;
+            border-radius: 16px;
+            border: 1px solid var(--glass-border);
+            background: rgba(15, 23, 42, 0.6);
+            color: var(--text-primary);
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus {
+            border-color: #818cf8;
+            box-shadow: 0 0 15px rgba(99, 102, 241, 0.3);
+            background: rgba(15, 23, 42, 0.8);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 1.2rem;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 18px;
+            height: 18px;
+            fill: var(--text-muted);
+            pointer-events: none;
+        }
+
+        .search-btn {
+            padding: 0 2rem;
+            font-family: var(--font-sans);
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 16px;
+            border: none;
+            background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+            color: #ffffff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+            white-space: nowrap;
+        }
+
+        .search-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.6);
+            background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
+        }
+
+        .search-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Toggle Button Area */
+        .toggle-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.5rem 0.75rem;
+            background: rgba(0, 0, 0, 0.25);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        .toggle-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 48px;
+            height: 26px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #334155;
+            transition: .3s;
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .3s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: #6366f1;
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(22px);
+        }
+
+        /* Settings Modal (Overlay panel) */
+        .settings-panel {
+            display: none;
+            flex-direction: column;
+            gap: 1rem;
+            margin-top: -1rem;
+            animation: slideDown 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .settings-panel.active {
+            display: flex;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .settings-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #a5b4fc;
+        }
+
+        .settings-desc {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        .api-input-group {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .api-input {
+            flex-grow: 1;
+            padding: 0.8rem 1rem;
+            border-radius: 12px;
+            border: 1px solid var(--glass-border);
+            background: rgba(15, 23, 42, 0.8);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            font-size: 0.9rem;
+            outline: none;
+        }
+
+        .api-input:focus {
+            border-color: #818cf8;
+        }
+
+        .save-btn {
+            padding: 0 1.5rem;
+            border-radius: 12px;
+            border: none;
+            background: rgba(255, 255, 255, 0.9);
+            color: #0f172a;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .save-btn:hover {
+            background: #ffffff;
+            transform: scale(1.03);
+        }
+
+        /* App Main Dashboard Layout */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+            animation: fadeIn 0.8s ease;
+        }
+
+        @media (min-width: 900px) {
+            .dashboard-grid {
+                grid-template-columns: 4fr 6fr;
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Weather Panel styling */
+        .weather-card-inner {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 1.5rem;
+            position: relative;
+        }
+
+        .demo-badge {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background: rgba(245, 158, 11, 0.2);
+            border: 1px solid rgba(245, 158, 11, 0.4);
+            color: #f59e0b;
+            padding: 0.25rem 0.75rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            border-radius: 100px;
+            letter-spacing: 0.05em;
+        }
+
+        .city-name {
+            font-family: var(--font-display);
+            font-size: 2.2rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .weather-visual {
+            width: 140px;
+            height: 140px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .weather-icon-svg {
+            width: 100%;
+            height: 100%;
+            filter: drop-shadow(0 10px 15px rgba(0, 0, 0, 0.3));
+        }
+
+        .temperature-display {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            font-family: var(--font-display);
+            margin: 0.5rem 0;
+        }
+
+        .temp-number {
+            font-size: 5.5rem;
+            font-weight: 800;
+            line-height: 1;
+            letter-spacing: -0.05em;
+        }
+
+        .temp-unit {
+            font-size: 2.5rem;
+            font-weight: 500;
+            margin-top: 0.5rem;
+            color: #818cf8;
+        }
+
+        .weather-desc {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .weather-details-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            width: 100%;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            padding-top: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .detail-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            background: rgba(0, 0, 0, 0.15);
+            padding: 0.8rem;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.02);
+            text-align: left;
+        }
+
+        .detail-icon {
+            width: 24px;
+            height: 24px;
+            fill: #818cf8;
+        }
+
+        .detail-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .detail-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .detail-value {
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+        /* Outfit Panel Styling */
+        .outfit-card-inner {
+            display: flex;
+            flex-direction: column;
+            gap: 1.75rem;
+        }
+
+        .outfit-header {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding-bottom: 1.25rem;
+        }
+
+        .outfit-subtitle {
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #818cf8;
+        }
+
+        .outfit-title {
+            font-family: var(--font-display);
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .outfit-summary-msg {
+            font-size: 1.05rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* Grid for recommended garments */
+        .garment-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 1.25rem;
+        }
+
+        .garment-card {
+            background: rgba(0, 0, 0, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 18px;
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.75rem;
+            text-align: center;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .garment-card:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(99, 102, 241, 0.4);
+            transform: translateY(-5px);
+        }
+
+        .garment-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, #6366f1, #a5b4fc);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .garment-card:hover::after {
+            opacity: 1;
+        }
+
+        .garment-icon-wrapper {
+            width: 56px;
+            height: 56px;
+            border-radius: 14px;
+            background: rgba(99, 102, 241, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.3s ease;
+        }
+
+        .garment-card:hover .garment-icon-wrapper {
+            transform: scale(1.1) rotate(3deg);
+        }
+
+        .garment-icon-wrapper svg {
+            width: 32px;
+            height: 32px;
+            fill: #a5b4fc;
+        }
+
+        .garment-category {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .garment-name {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        /* Tips Card styling */
+        .tips-card {
+            background: rgba(99, 102, 241, 0.08);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            border-radius: 18px;
+            padding: 1.25rem;
+            display: flex;
+            gap: 1rem;
+            align-items: flex-start;
+        }
+
+        .tip-icon-wrapper {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(99, 102, 241, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .tip-icon-wrapper svg {
+            width: 18px;
+            height: 18px;
+            fill: #a5b4fc;
+        }
+
+        .tip-content-box {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .tip-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #e0e7ff;
+        }
+
+        .tip-text {
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        /* Loader & Error States */
+        .info-msg-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 4rem 2rem;
+            gap: 1.5rem;
+            text-align: center;
+        }
+
+        .loader {
+            width: 48px;
+            height: 48px;
+            border: 5px solid rgba(255, 255, 255, 0.1);
+            border-bottom-color: #6366f1;
+            border-radius: 50%;
+            display: inline-block;
+            box-sizing: border-box;
+            animation: rotation 1s linear infinite;
+        }
+
+        @keyframes rotation {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error-icon {
+            width: 64px;
+            height: 64px;
+            fill: #ef4444;
+            filter: drop-shadow(0 0 10px rgba(239, 68, 68, 0.4));
+        }
+
+        .msg-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+        .msg-desc {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            max-width: 400px;
+        }
+
+        /* Footer styling */
+        footer {
+            margin-top: 3rem;
+            padding: 1.5rem 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .footer-credits {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .footer-heart {
+            color: #ef4444;
+            display: inline-block;
+            animation: heartbeat 1.5s infinite;
+        }
+
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            20% { transform: scale(1.15); }
+            40% { transform: scale(1); }
+            60% { transform: scale(1.15); }
+            80% { transform: scale(1); }
+            100% { transform: scale(1); }
+        }
+
+        .quick-cities {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            justify-content: center;
+            margin-top: 0.5rem;
+        }
+
+        .city-chip {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--glass-border);
+            padding: 0.4rem 0.8rem;
+            border-radius: 100px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .city-chip:hover {
+            background: rgba(99, 102, 241, 0.2);
+            border-color: rgba(99, 102, 241, 0.5);
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        /* Utility classes */
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Shared SVGs / Gradients Definition -->
+    <svg style="display: none;">
+        <defs>
+            <linearGradient id="logoGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#818cf8" />
+                <stop offset="100%" stop-color="#c084fc" />
+            </linearGradient>
+        </defs>
+    </svg>
+
+    <div class="app-container">
+        
+        <!-- Premium Navigation -->
+        <header>
+            <div class="logo-area">
+                <!-- SVG Logo Icon -->
+                <svg class="logo-icon" viewBox="0 0 24 24">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/>
+                </svg>
+                <h1 class="logo-text">AuraWear</h1>
+            </div>
+            
+            <button class="settings-btn" id="settingsBtn" title="API 설정" aria-label="Settings">
+                <svg viewBox="0 0 24 24">
+                    <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
+                </svg>
+            </button>
+        </header>
+
+        <!-- Control Area (Search & Settings) -->
+        <section class="glass-card control-panel" id="searchSection">
+            <!-- Settings panel, toggles on click of settings icon -->
+            <div class="settings-panel" id="settingsPanel">
+                <h2 class="settings-title">OpenWeather API 설정</h2>
+                <p class="settings-desc">
+                    실시간 기상 데이터를 불러오려면 OpenWeatherMap API 키가 필요합니다. 
+                    입력하지 않으시면 정교하게 시뮬레이션된 <strong>데모 모드</strong>가 적용됩니다. 
+                    (키는 브라우저의 로컬 스토리지에만 보관됩니다.)
+                </p>
+                <div class="api-input-group">
+                    <input type="password" class="api-input" id="apiKeyInput" placeholder="OpenWeather API Key를 입력하세요">
+                    <button class="save-btn" id="saveKeyBtn">저장</button>
+                </div>
+            </div>
+
+            <!-- Search Area -->
+            <div class="search-row">
+                <div class="search-box">
+                    <svg class="search-icon" viewBox="0 0 24 24">
+                        <path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+                    </svg>
+                    <input type="text" class="search-input" id="citySearchInput" placeholder="도시 이름을 입력하세요 (예: 서울, New York, Tokyo)" value="서울">
+                </div>
+                <button class="search-btn" id="searchBtn">검색</button>
+            </div>
+
+            <!-- Mode & Quick Cities Toggle -->
+            <div class="toggle-container">
+                <div class="toggle-label">
+                    <svg style="width: 16px; height: 16px; fill: #f59e0b;" viewBox="0 0 24 24">
+                        <path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zm0-5c.55 0 1 .45 1 1v2c0 .55-.45 1-1 1s-1-.45-1-1V3c0-.55.45-1 1-1zm0 14c.55 0 1 .45 1 1v2c0 .55-.45 1-1 1s-1-.45-1-1v-2c0-.55.45-1 1-1zM5.27 6.68c.39-.39 1.02-.39 1.41 0l1.41 1.41c.39.39.39 1.02 0 1.41s-1.02.39-1.41 0L5.27 8.1c-.39-.39-.39-1.02 0-1.41zm10.61 10.61c.39-.39 1.02-.39 1.41 0l1.41 1.41c.39.39.39 1.02 0 1.41s-1.02.39-1.41 0l-1.41-1.41c-.39-.39-.39-1.02 0-1.41zM3 13c-.55 0-1-.45-1-1s.45-1 1-1h2c.55 0 1 .45 1 1s-.45 1-1 1H3zm14 0c-.55 0-1-.45-1-1s.45-1 1-1h2c.55 0 1 .45 1 1s-.45 1-1 1h-2zM6.68 18.73c-.39-.39-.39-1.02 0-1.41l1.41-1.41c.39-.39 1.02-.39 1.41 0s.39 1.02 0 1.41l-1.41 1.41c-.39.39-1.02.39-1.41 0zm10.61-10.61c-.39-.39-.39-1.02 0-1.41l1.41-1.41c.39-.39 1.02-.39 1.41 0s.39 1.02 0 1.41l-1.41 1.41c-.39.39-1.02.39-1.41 0z"/>
+                    </svg>
+                    <span>테스트 데모 모드 활성화</span>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" id="demoModeSwitch" checked>
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <!-- Quick Access Cities -->
+            <div class="quick-cities" id="quickCities">
+                <span class="city-chip" data-city="서울">서울 (맑음)</span>
+                <span class="city-chip" data-city="제주">제주 (선선함/바람)</span>
+                <span class="city-chip" data-city="런던">런던 (시원함/비)</span>
+                <span class="city-chip" data-city="뉴욕">뉴욕 (추움)</span>
+                <span class="city-chip" data-city="삿포로">삿포로 (눈)</span>
+                <span class="city-chip" data-city="시드니">시드니 (더움)</span>
+            </div>
+        </section>
+
+        <!-- Loader State -->
+        <div class="glass-card info-msg-container hidden" id="loaderContainer">
+            <span class="loader"></span>
+            <div class="msg-title">날씨 데이터를 불러오는 중...</div>
+            <div class="msg-desc">도시의 최근 기상 상태를 수집하고 있습니다. 잠시만 기다려 주세요.</div>
+        </div>
+
+        <!-- Error State -->
+        <div class="glass-card info-msg-container hidden" id="errorContainer">
+            <svg class="error-icon" viewBox="0 0 24 24">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+            </svg>
+            <div class="msg-title" id="errorTitle">날씨를 가져오지 못했습니다</div>
+            <div class="msg-desc" id="errorDesc">도시명이 올바른지 확인하시거나 인터넷 연결 상태를 확인해 보세요. API 키 설정 오류일 수도 있습니다.</div>
+        </div>
+
+        <!-- Main Dashboard Content -->
+        <main class="dashboard-grid" id="mainDashboard">
+            
+            <!-- Left Side: Weather Status -->
+            <section class="glass-card" aria-label="Weather information">
+                <div class="weather-card-inner">
+                    <div class="demo-badge hidden" id="demoBadge">DEMO MODE</div>
+                    
+                    <h2 class="city-name" id="displayCity">서울</h2>
+                    
+                    <!-- SVG Weather Container -->
+                    <div class="weather-visual" id="weatherIconContainer">
+                        <!-- Dynamic SVG gets injected here -->
+                    </div>
+                    
+                    <div class="temperature-display">
+                        <span class="temp-number" id="displayTemp">22</span>
+                        <span class="temp-unit">°C</span>
+                    </div>
+                    
+                    <div class="weather-desc" id="displayDesc">맑음</div>
+                    
+                    <!-- Weather details (humidity, wind) -->
+                    <div class="weather-details-row">
+                        <div class="detail-item">
+                            <svg class="detail-icon" viewBox="0 0 24 24">
+                                <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+                            </svg>
+                            <div class="detail-info">
+                                <span class="detail-label">습도</span>
+                                <span class="detail-value" id="displayHumidity">45%</span>
+                            </div>
+                        </div>
+                        
+                        <div class="detail-item">
+                            <svg class="detail-icon" viewBox="0 0 24 24">
+                                <path d="M13.96 9.84a3 3 0 0 0-2.22-.84c-1.32.08-2.38 1.14-2.46 2.46-.08 1.32.92 2.46 2.22 2.54.16.01.32.01.48 0 .54-.04 1.05-.28 1.41-.67.14-.15.36-.19.54-.11.45.19.66.71.47 1.16-.14.33-.45.57-.82.65-.67.15-1.37.12-2.03-.09-1.99-.64-3.32-2.61-3.12-4.7C8.5 7.82 10.51 6.06 12.8 6c1.45-.03 2.83.62 3.72 1.76.24.31.2.75-.11.99-.21.16-.5.18-.73.05-.28-.15-.55-.33-.82-.49-.24-.13-.53-.16-.79-.06-.18.07-.36.19-.51.34v.25zm5.55 1.54C19.78 12.3 20 13.14 20 14c0 3.31-2.69 6-6 6-2.15 0-4.04-1.13-5.09-2.82-.24-.39-.12-.9.27-1.14.3-.18.68-.13.92.11l.3.3c.72.72 1.69 1.13 2.7 1.13 2.21 0 4-1.79 4-4 0-.57-.12-1.12-.35-1.63-.16-.38-.02-.82.34-.99.31-.15.68-.06.89.2l.07.09z"/>
+                            </svg>
+                            <div class="detail-info">
+                                <span class="detail-label">바람</span>
+                                <span class="detail-value" id="displayWind">2.4 m/s</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Right Side: Outfit Recommendation -->
+            <section class="glass-card" aria-label="Outfit recommendations">
+                <div class="outfit-card-inner">
+                    <div class="outfit-header">
+                        <span class="outfit-subtitle" id="recommendRange">기온별 코디 안내</span>
+                        <h2 class="outfit-title">오늘 추천하는 옷차림</h2>
+                    </div>
+                    
+                    <p class="outfit-summary-msg" id="recommendMsg">
+                        선선하고 활동하기 좋은 완벽한 날씨입니다! 가벼운 맨투맨이나 셔츠를 추천하며, 저녁에 쌀쌀해질 수 있으니 얇은 가디건을 함께 걸치는 것을 고려해 보세요.
+                    </p>
+                    
+                    <!-- Interactive items grid -->
+                    <div class="garment-grid" id="garmentList">
+                        <!-- Dynamic garments cards get injected here -->
+                    </div>
+                    
+                    <!-- Special Tip Box -->
+                    <div class="tips-card" id="tipsCard">
+                        <div class="tip-icon-wrapper">
+                            <!-- Accent Tip Icon (SVG) -->
+                            <svg viewBox="0 0 24 24">
+                                <path d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7zm2.85 11.1l-.85.6V16h-4v-2.3l-.85-.6C7.8 12.16 7 10.65 7 9c0-2.76 2.24-5 5-5s5 2.24 5 5c0 1.65-.8 3.16-2.15 4.1z"/>
+                            </svg>
+                        </div>
+                        <div class="tip-content-box">
+                            <span class="tip-title">오늘의 특별 팁</span>
+                            <span class="tip-text" id="recommendTip">일교차가 10도 이상 나므로 감기에 유의하고 저녁 시간 외출을 위해 레이어드할 수 있는 아우터를 꼭 챙겨가시는 게 좋습니다.</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+        
+        <!-- Elegant Footer -->
+        <footer>
+            <div class="footer-credits">
+                <span>Made with</span>
+                <span class="footer-heart">♥</span>
+                <span>by AuraWear</span>
+            </div>
+            <div>&copy; 2026 AuraWear. All rights reserved. Data powered by OpenWeatherMap.</div>
+        </footer>
+
+    </div>
+
+    <!-- UI Logic & Recommendation Script -->
+    <script>
+        // --- 1. Global State & DOM Element Caches ---
+        const elements = {
+            settingsBtn: document.getElementById('settingsBtn'),
+            settingsPanel: document.getElementById('settingsPanel'),
+            apiKeyInput: document.getElementById('apiKeyInput'),
+            saveKeyBtn: document.getElementById('saveKeyBtn'),
+            citySearchInput: document.getElementById('citySearchInput'),
+            searchBtn: document.getElementById('searchBtn'),
+            demoModeSwitch: document.getElementById('demoModeSwitch'),
+            quickCities: document.getElementById('quickCities'),
+            loaderContainer: document.getElementById('loaderContainer'),
+            errorContainer: document.getElementById('errorContainer'),
+            errorTitle: document.getElementById('errorTitle'),
+            errorDesc: document.getElementById('errorDesc'),
+            mainDashboard: document.getElementById('mainDashboard'),
+            demoBadge: document.getElementById('demoBadge'),
+            displayCity: document.getElementById('displayCity'),
+            displayTemp: document.getElementById('displayTemp'),
+            displayDesc: document.getElementById('displayDesc'),
+            displayHumidity: document.getElementById('displayHumidity'),
+            displayWind: document.getElementById('displayWind'),
+            weatherIconContainer: document.getElementById('weatherIconContainer'),
+            recommendRange: document.getElementById('recommendRange'),
+            recommendMsg: document.getElementById('recommendMsg'),
+            recommendTip: document.getElementById('recommendTip'),
+            garmentList: document.getElementById('garmentList'),
+            tipsCard: document.getElementById('tipsCard')
+        };
+
+        // UI Custom SVGs for Weather & Garments
+        const SVGS = {
+            // Weather conditions
+            sunny: `<svg class="weather-icon-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="#f59e0b"/><path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42m12.72-12.72l1.42-1.42" stroke="#f59e0b" stroke-width="2" stroke-linecap="round"/></svg>`,
+            cloudy: `<svg class="weather-icon-svg" viewBox="0 0 24 24"><path d="M19.36 10.04a6 6 0 0 0-11.33-1.6 5 5 0 0 0-6.03 5.9 5 5 0 0 0 4.9 4.66h11.9a4.89 4.89 0 0 0 4.4-3.14 4.89 4.89 0 0 0-3.84-5.82z" fill="#94a3b8"/></svg>`,
+            rainy: `<svg class="weather-icon-svg" viewBox="0 0 24 24"><path d="M19.36 10.04a6 6 0 0 0-11.33-1.6 5 5 0 0 0-6.03 5.9 5 5 0 0 0 4.9 4.66h11.9a4.89 4.89 0 0 0 4.4-3.14 4.89 4.89 0 0 0-3.84-5.82z" fill="#475569"/><path d="M9 19l-1 3m5-3l-1 3m5-3l-1 3" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/></svg>`,
+            snowy: `<svg class="weather-icon-svg" viewBox="0 0 24 24"><path d="M19.36 10.04a6 6 0 0 0-11.33-1.6 5 5 0 0 0-6.03 5.9 5 5 0 0 0 4.9 4.66h11.9a4.89 4.89 0 0 0 4.4-3.14 4.89 4.89 0 0 0-3.84-5.82z" fill="#cbd5e1"/><path d="M8 19v2m0-1h-1m2 0H7m5-1v2m0-1h-1m2 0H11m5-1v2m0-1h-1m2 0H15" stroke="#e2e8f0" stroke-width="1.5" stroke-linecap="round"/></svg>`,
+            stormy: `<svg class="weather-icon-svg" viewBox="0 0 24 24"><path d="M19.36 10.04a6 6 0 0 0-11.33-1.6 5 5 0 0 0-6.03 5.9 5 5 0 0 0 4.9 4.66h11.9a4.89 4.89 0 0 0 4.4-3.14 4.89 4.89 0 0 0-3.84-5.82z" fill="#334155"/><path d="M13 16l-3 4h4l-2 3" stroke="#f59e0b" stroke-width="2" stroke-linejoin="round" fill="none"/></svg>`,
+            windy: `<svg class="weather-icon-svg" viewBox="0 0 24 24"><path d="M2 10h15a3 3 0 1 0-3-3m-12 5h18a3 3 0 1 1-3 3M2 18h10a3 3 0 1 0-3-3" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" fill="none"/></svg>`,
+            misty: `<svg class="weather-icon-svg" viewBox="0 0 24 24"><path d="M4 8h16M2 12h20M5 16h14M8 20h8" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"/></svg>`,
+
+            // Garments
+            coat: `<svg viewBox="0 0 24 24"><path d="M6 3v18h12V3H6zm6 3a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm0 5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm0 5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 3v18m4-18v18" stroke="currentColor" stroke-width="1.2"/></svg>`,
+            padded: `<svg viewBox="0 0 24 24"><path d="M4 6c0-1.1.9-2 2-2h12c1.1 0 2 .9 2 2v14c0 1.1-.9 2-2 2H6c-1.1 0-2-.9-2-2V6z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4 8h16M4 12h16M4 16h16M12 4v18" stroke="currentColor" stroke-width="1.2"/></svg>`,
+            knit: `<svg viewBox="0 0 24 24"><path d="M6 8V5c0-1.1.9-2 2-2h8c1.1 0 2 .9 2 2v3m-12 0h12v12c0 1.1-.9 2-2 2H8c-1.1 0-2-.9-2-2V8z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4 8l2-2m14 2l-2-2" stroke="currentColor" stroke-width="1.5"/></svg>`,
+            jacket: `<svg viewBox="0 0 24 24"><path d="M5 4v16c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V4L12 8 5 4z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 8v14" stroke="currentColor" stroke-width="1.5"/></svg>`,
+            tshirt: `<svg viewBox="0 0 24 24"><path d="M6 4h4a2 2 0 0 1 4 0h4c1.1 0 2 .9 2 2v4c0 .55-.45 1-1 1h-2v10c0 1.1-.9 2-2 2H9c-1.1 0-2-.9-2-2V11H5c-.55 0-1-.45-1-1V6c0-1.1.9-2 2-2z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>`,
+            longshirt: `<svg viewBox="0 0 24 24"><path d="M6 4h4a2 2 0 0 1 4 0h4c1.1 0 2 .9 2 2v13c0 1.1-.9 2-2 2H6c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4 7h16M12 4v17" stroke="currentColor" stroke-width="1.2"/></svg>`,
+            pants: `<svg viewBox="0 0 24 24"><path d="M6 3h12l1 18h-5l-1-9-1 9H5l1-18z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>`,
+            shorts: `<svg viewBox="0 0 24 24"><path d="M6 4h12l1 10h-6l-1-3-1 3H5l1-10z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>`,
+            accessory: `<svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>`,
+            umbrella: `<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 1 9 9H3a9 9 0 0 1 9-9zM12 12v7a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>`,
+            gloves: `<svg viewBox="0 0 24 24"><path d="M6 11V6c0-.55.45-1 1-1s1 .45 1 1v5m0-1V5c0-.55.45-1 1-1s1 .45 1 1v6m0-2V4c0-.55.45-1 1-1s1 .45 1 1v7m0-1V6c0-.55.45-1 1-1s1 .45 1 1v5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 11c0 2.5 1.5 5 4 6h4c2.5-1 4-3.5 4-6V8c0-1.1-.9-2-2-2h-8c-1.1 0-2 .9-2 2v3z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>`,
+            sunscreen: `<svg viewBox="0 0 24 24"><path d="M7 21h10V9H7v12zM9 9V5a3 3 0 0 1 6 0v4m-3 3v4m-2-2h4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>`
+        };
+
+        // --- 2. Demo/Mock Mode Configuration & Data ---
+        // Predefined list of mock locations to ensure immediate high-quality response
+        const mockCities = {
+            "서울": { temp: 22, condition: "Clear", desc: "맑고 온화함", humidity: 45, wind: 2.4 },
+            "제주": { temp: 18, condition: "Clouds", desc: "선선하고 구름 많음 (바람 강함)", humidity: 65, wind: 9.5 },
+            "런던": { temp: 12, condition: "Rain", desc: "추적추적 비가 내림", humidity: 88, wind: 4.1 },
+            "뉴욕": { temp: 7, condition: "Clouds", desc: "쌀쌀하고 맑은 하늘", humidity: 35, wind: 5.6 },
+            "삿포로": { temp: -3, condition: "Snow", desc: "하얀 눈이 펑펑 내림", humidity: 80, wind: 3.0 },
+            "시드니": { temp: 29, condition: "Clear", desc: "햇살이 뜨겁고 맑음", humidity: 40, wind: 2.1 },
+            "seoul": { temp: 22, condition: "Clear", desc: "맑고 온화함", humidity: 45, wind: 2.4 },
+            "jeju": { temp: 18, condition: "Clouds", desc: "선선하고 구름 많음 (바람 강함)", humidity: 65, wind: 9.5 },
+            "london": { temp: 12, condition: "Rain", desc: "추적추적 비가 내림", humidity: 88, wind: 4.1 },
+            "new york": { temp: 7, condition: "Clouds", desc: "쌀쌀하고 맑은 하늘", humidity: 35, wind: 5.6 },
+            "sapporo": { temp: -3, condition: "Snow", desc: "하얀 눈이 펑펑 내림", humidity: 80, wind: 3.0 },
+            "sydney": { temp: 29, condition: "Clear", desc: "햇살이 뜨겁고 맑음", humidity: 40, wind: 2.1 }
+        };
+
+        // Helper to generate a realistic deterministic mock weather based on name hash if not in preset list
+        function getDeterministicMockWeather(cityName) {
+            const trimmed = cityName.trim().toLowerCase();
+            if (mockCities[trimmed]) {
+                return { ...mockCities[trimmed], name: cityName };
+            }
+            
+            // Deterministic hash algorithm
+            let hash = 0;
+            for (let i = 0; i < trimmed.length; i++) {
+                hash = trimmed.charCodeAt(i) + ((hash << 5) - hash);
+            }
+            hash = Math.abs(hash);
+
+            // Generate fields deterministically
+            const conditions = ["Clear", "Clouds", "Rain", "Snow", "Windy", "Mist"];
+            const condition = conditions[hash % conditions.length];
+            
+            // Temp ranging from -10 to 35 based on hash
+            const temp = (hash % 46) - 10;
+            const humidity = 30 + (hash % 61);
+            const wind = ((hash % 120) / 10).toFixed(1);
+
+            let desc = "";
+            switch(condition) {
+                case "Clear": desc = temp >= 25 ? "햇살이 강하고 맑음" : "청명하고 맑은 하늘"; break;
+                case "Clouds": desc = "구름이 가득하여 흐림"; break;
+                case "Rain": desc = "가랑비가 촉촉히 내림"; break;
+                case "Snow": desc = "함박눈이 내리는 중"; break;
+                case "Windy": desc = "강한 바람이 부는 날씨"; break;
+                case "Mist": desc = "안개가 자욱하여 시야가 흐림"; break;
+                default: desc = "평온한 기상 상태";
+            }
+
+            return {
+                name: cityName,
+                temp,
+                condition,
+                desc,
+                humidity,
+                wind: parseFloat(wind)
+            };
+        }
+
+        // --- 3. Outfit Recommendation Algorithm ---
+        function getOutfitRecommendation(temp, condition, wind) {
+            let range = "";
+            let msg = "";
+            let items = [];
+            let tip = "";
+
+            if (temp <= 4) {
+                range = "매우 추움 (4°C 이하)";
+                msg = "영하권 혹은 영하에 가까운 날씨로 무척 춥습니다. 체온 유지를 위해 보온 성능이 확실한 외투와 이너웨어 착용이 필수적입니다.";
+                items = [
+                    { name: "패딩 / 다운 점퍼", cat: "아우터", icon: SVGS.padded },
+                    { name: "발열 내의 / 방한 기모티", cat: "이너웨어", icon: SVGS.longshirt },
+                    { name: "두꺼운 겨울 바지", cat: "하의", icon: SVGS.pants },
+                    { name: "장갑 & 목도리", cat: "액세서리", icon: SVGS.gloves }
+                ];
+                tip = "주머니에 핫팩을 챙기거나, 발목을 덮는 긴 양말을 매치해 노출되는 피부를 최소화하는 게 좋습니다.";
+            } else if (temp <= 8) {
+                range = "추움 (5°C ~ 8°C)";
+                msg = "바깥 활동 시 온몸이 시리게 차가운 날씨입니다. 코트나 가죽자켓 등으로 보온과 스타일을 동시에 챙겨 보세요.";
+                items = [
+                    { name: "겨울 울 코트", cat: "아우터", icon: SVGS.coat },
+                    { name: "울 니트 / 스웨터", cat: "상의", icon: SVGS.knit },
+                    { name: "청바지 / 두꺼운 슬랙스", cat: "하의", icon: SVGS.pants },
+                    { name: "가벼운 스카프", cat: "액세서리", icon: SVGS.accessory }
+                ];
+                tip = "히트텍 같은 기능성 내의를 한 겹 껴입는 것만으로도 훨씬 쾌적한 야외 활동을 할 수 있습니다.";
+            } else if (temp <= 11) {
+                range = "쌀쌀함 (9°C ~ 11°C)";
+                msg = "환절기에 자주 볼 수 있는 쌀쌀한 날씨입니다. 든든한 가을/초겨울 자켓과 니트 조합을 권장합니다.";
+                items = [
+                    { name: "트렌치 코트 / 라이더 자켓", cat: "아우터", icon: SVGS.coat },
+                    { name: "니트 / 두꺼운 맨투맨", cat: "상의", icon: SVGS.knit },
+                    { name: "스타킹 & 청바지", cat: "하의", icon: SVGS.pants }
+                ];
+                tip = "일교차가 무척 클 수 있으니 가볍게 들고 다닐 수 있는 머플러나 조끼를 매치하면 유용합니다.";
+            } else if (temp <= 16) {
+                range = "선선함 (12°C ~ 16°C)";
+                msg = "걷기에 딱 좋은 선선한 기온이지만 그늘에 들어서면 서늘함이 스며듭니다. 가벼운 외투를 꼭 챙기세요.";
+                items = [
+                    { name: "가디건 / 데님 자켓 / 아노락", cat: "아우터", icon: SVGS.jacket },
+                    { name: "셔츠 / 롱 슬리브 티셔츠", cat: "상의", icon: SVGS.longshirt },
+                    { name: "슬랙스 / 면바지", cat: "하의", icon: SVGS.pants }
+                ];
+                tip = "낮에는 아우터를 벗어 손에 들고 다녀도 될 정도로 온화할 수 있는 다용도 코디가 좋은 날입니다.";
+            } else if (temp <= 19) {
+                range = "온화한 선선함 (17°C ~ 19°C)";
+                msg = "덥지도 춥지도 않은 활동하기 매우 쾌적한 날씨입니다. 맨투맨, 얇은 니트, 셔츠 단독 혹은 얇은 겉옷을 가볍게 입기에 가장 좋습니다.";
+                items = [
+                    { name: "얇은 가디건 / 셔츠 자켓", cat: "아우터", icon: SVGS.jacket },
+                    { name: "맨투맨 / 후드티셔츠", cat: "상의", icon: SVGS.knit },
+                    { name: "데님 팬츠 / 면바지", cat: "하의", icon: SVGS.pants }
+                ];
+                tip = "아침 저녁 통근 시에는 다소 서늘할 수 있으므로, 입고 벗기 간편한 가벼운 셔츠나 가디건을 레이어드해 스타일링해 보세요.";
+            } else if (temp <= 22) {
+                range = "따뜻함 (20°C ~ 22°C)";
+                msg = "기분 좋은 햇살과 따뜻한 바람이 부는 날씨입니다. 겉옷 없이 단독 셔츠나 긴팔 티셔츠만으로 충분합니다.";
+                items = [
+                    { name: "옥스포드 셔츠 / 블라우스", cat: "상의", icon: SVGS.longshirt },
+                    { name: "긴팔 면 티셔츠", cat: "상의", icon: SVGS.tshirt },
+                    { name: "슬랙스 / 청바지", cat: "하의", icon: SVGS.pants }
+                ];
+                tip = "햇빛이 잘 드는 곳은 약간 땀이 날 수도 있으니, 얇고 통기성이 우수한 코튼 소재 위주로 고르시면 좋습니다.";
+            } else if (temp <= 27) {
+                range = "더움 (23°C ~ 27°C)";
+                msg = "본격적인 여름의 초입에 서 있어 약간의 더위를 체감합니다. 반팔 티셔츠와 얇은 소재의 하의를 선택해 통풍을 늘려주세요.";
+                items = [
+                    { name: "린넨 반팔 셔츠", cat: "상의", icon: SVGS.tshirt },
+                    { name: "코튼 반팔 티셔츠", cat: "상의", icon: SVGS.tshirt },
+                    { name: "반바지 / 얇은 면바지", cat: "하의", icon: SVGS.shorts }
+                ];
+                tip = "낮에는 자외선 지수가 다소 높을 수 있으니 실외 활동이 길다면 모자나 가벼운 선글라스를 더해보세요.";
+            } else {
+                range = "매우 더움 (28°C 이상)";
+                msg = "기온이 높은 무더운 한여름 날씨입니다. 땀 흡수가 빠르고 피부에 붙지 않는 린넨, 시어서커 원단의 옷을 적극 추천합니다.";
+                items = [
+                    { name: "민소매 / 린넨 반팔", cat: "상의", icon: SVGS.tshirt },
+                    { name: "린넨 셔츠 / 원피스", cat: "상의", icon: SVGS.longshirt },
+                    { name: "얇은 반바지 / 린넨 스커트", cat: "하의", icon: SVGS.shorts },
+                    { name: "자외선 차단 선크림", cat: "액세서리", icon: SVGS.sunscreen }
+                ];
+                tip = "자외선이 강렬한 시간대이므로 자외선 차단제를 꼼꼼히 바르고, 실내 에어컨 바람에 대비해 아주 얇은 린넨 가디건을 소지하는 걸 추천합니다.";
+            }
+
+            // Adjustment based on rain/snow conditions
+            if (condition === "Rain") {
+                items.push({ name: "튼튼한 우산 / 레인코트", cat: "우천 대비", icon: SVGS.umbrella });
+                tip += " 비가 내려 공기가 습하고 차가울 수 있으니 신발이 젖지 않게 방수 스니커즈나 레인부츠 착용을 추천합니다.";
+            } else if (condition === "Snow") {
+                items.push({ name: "방수 미끄럼 방지 슈즈", cat: "강설 대비", icon: SVGS.gloves });
+                tip += " 눈길이 얼어 미끄러울 수 있으니 굽이 낮고 접지력이 강한 신발을 신고 나가세요.";
+            }
+
+            // Wind adjustment
+            if (wind >= 8.0) {
+                // Remove some light garment and replace with windbreaker if possible, or add one
+                items.unshift({ name: "방풍 윈드브레이커 / 바람막이", cat: "특수 외투", icon: SVGS.jacket });
+                tip += " 현재 초속 8m 이상의 매우 강한 바람이 불고 있어 체감 온도가 기온보다 한참 낮습니다. 방풍 기능성 아우터를 레이어링하세요.";
+            }
+
+            return { range, msg, items, tip };
+        }
+
+        // --- 4. Dynamic Style/UI Updates ---
+        // Change body class and background gradients based on temperature / weather state
+        function updateTheme(temp, condition) {
+            let activeBg = 'var(--bg-default)';
+            
+            if (condition === "Rain" || condition === "Thunderstorm") {
+                activeBg = 'var(--bg-rain)';
+            } else if (condition === "Snow") {
+                activeBg = 'var(--bg-snow)';
+            } else if (temp >= 23) {
+                activeBg = 'var(--bg-hot)';
+            } else if (temp >= 17) {
+                activeBg = 'var(--bg-warm)';
+            } else if (temp >= 9) {
+                activeBg = 'var(--bg-cool)';
+            } else {
+                activeBg = 'var(--bg-cold)';
+            }
+
+            document.body.style.background = activeBg;
+        }
+
+        // Get matching SVG representation for weather condition name
+        function getWeatherSVG(condition) {
+            switch(condition) {
+                case "Clear": return SVGS.sunny;
+                case "Clouds": return SVGS.cloudy;
+                case "Rain": 
+                case "Drizzle": return SVGS.rainy;
+                case "Snow": return SVGS.snowy;
+                case "Thunderstorm": return SVGS.stormy;
+                case "Mist":
+                case "Smoke":
+                case "Haze":
+                case "Dust":
+                case "Fog": return SVGS.misty;
+                default: return SVGS.cloudy;
+            }
+        }
+
+        function displayWeatherData(weatherData) {
+            // Unhide Dashboard and hide loader/error status
+            elements.mainDashboard.classList.remove('hidden');
+            elements.loaderContainer.classList.add('hidden');
+            elements.errorContainer.classList.add('hidden');
+
+            const isDemo = elements.demoModeSwitch.checked;
+            if (isDemo) {
+                elements.demoBadge.classList.remove('hidden');
+            } else {
+                elements.demoBadge.classList.add('hidden');
+            }
+
+            // Update Weather card fields
+            elements.displayCity.textContent = weatherData.name;
+            elements.displayTemp.textContent = Math.round(weatherData.temp);
+            elements.displayDesc.textContent = weatherData.desc;
+            elements.displayHumidity.textContent = weatherData.humidity + "%";
+            elements.displayWind.textContent = weatherData.wind + " m/s";
+
+            // Inject Weather Visual SVG
+            elements.weatherIconContainer.innerHTML = getWeatherSVG(weatherData.condition);
+
+            // Get clothing recommendation
+            const rec = getOutfitRecommendation(weatherData.temp, weatherData.condition, weatherData.wind);
+            
+            // Update Clothing fields
+            elements.recommendRange.textContent = rec.range;
+            elements.recommendMsg.textContent = rec.msg;
+            elements.recommendTip.textContent = rec.tip;
+
+            // Generate garment items list in UI
+            elements.garmentList.innerHTML = "";
+            rec.items.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'garment-card';
+                card.innerHTML = `
+                    <div class="garment-icon-wrapper">
+                        ${item.icon}
+                    </div>
+                    <span class="garment-category">${item.cat}</span>
+                    <span class="garment-name">${item.name}</span>
+                `;
+                elements.garmentList.appendChild(card);
+            });
+
+            // Update page backgrounds based on state
+            updateTheme(weatherData.temp, weatherData.condition);
+        }
+
+        // --- 5. Data Fetch Logic (API & LocalStorage) ---
+        // Save and Load API key from local storage
+        function loadApiKey() {
+            const savedKey = localStorage.getItem('openweather_api_key');
+            if (savedKey) {
+                elements.apiKeyInput.value = savedKey;
+            }
+        }
+
+        function saveApiKey() {
+            const key = elements.apiKeyInput.value.trim();
+            if (key) {
+                localStorage.setItem('openweather_api_key', key);
+                alert("API 키가 안전하게 로컬에 저장되었습니다. 이제 라이브 실시간 조회가 지원됩니다.");
+                elements.demoModeSwitch.checked = false; // Turn off demo mode
+                elements.settingsPanel.classList.remove('active');
+                fetchWeather();
+            } else {
+                localStorage.removeItem('openweather_api_key');
+                alert("API 키가 삭제되었습니다. 데모 모드로만 전환됩니다.");
+                elements.demoModeSwitch.checked = true;
+            }
+        }
+
+        // Fetch Weather Main Manager
+        async function fetchWeather() {
+            const isDemo = elements.demoModeSwitch.checked;
+            const cityName = elements.citySearchInput.value.trim();
+
+            if (!cityName) {
+                alert("조회할 도시 이름을 입력하세요.");
+                return;
+            }
+
+            // Visual State updates: Show loader, hide dashboard
+            elements.mainDashboard.classList.add('hidden');
+            elements.errorContainer.classList.add('hidden');
+            elements.loaderContainer.classList.remove('hidden');
+
+            if (isDemo) {
+                // Simulate net delay for premium feel
+                setTimeout(() => {
+                    const data = getDeterministicMockWeather(cityName);
+                    displayWeatherData(data);
+                }, 600);
+            } else {
+                const apiKey = localStorage.getItem('openweather_api_key');
+                if (!apiKey) {
+                    // Fall back to demo with warning if no key is found
+                    elements.loaderContainer.classList.add('hidden');
+                    elements.errorContainer.classList.remove('hidden');
+                    elements.errorTitle.textContent = "API Key 없음";
+                    elements.errorDesc.textContent = "라이브 기상을 불러오려면 우측 상단 톱니바퀴를 눌러 OpenWeather API Key를 저장해야 합니다. 데모 모드를 활성화하면 즉시 테스트할 수 있습니다.";
+                    return;
+                }
+
+                try {
+                    // Try English query first, API resolves best in en/kr
+                    const response = await fetch(`https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(cityName)}&units=metric&appid=${apiKey}&lang=kr`);
+                    
+                    if (!response.ok) {
+                        throw new Error(`도시를 찾을 수 없습니다. (코드 ${response.status})`);
+                    }
+
+                    const json = await response.json();
+                    
+                    // Format response into unified weather object
+                    const weatherData = {
+                        name: json.name,
+                        temp: json.main.temp,
+                        condition: json.weather[0].main,
+                        desc: json.weather[0].description,
+                        humidity: json.main.humidity,
+                        wind: json.wind.speed
+                    };
+
+                    displayWeatherData(weatherData);
+
+                } catch (error) {
+                    elements.loaderContainer.classList.add('hidden');
+                    elements.errorContainer.classList.remove('hidden');
+                    elements.errorTitle.textContent = "라이브 날씨 수집 실패";
+                    elements.errorDesc.textContent = error.message || "서버 통신 중 오류가 생겼습니다. 영문 도시명(예: Seoul, Tokyo)을 입력하시거나 API Key의 상태를 재조회 해 보세요.";
+                }
+            }
+        }
+
+        // --- 6. Event Listeners ---
+        document.addEventListener('DOMContentLoaded', () => {
+            loadApiKey();
+            fetchWeather(); // Init search
+
+            // Toggle Settings Drawer
+            elements.settingsBtn.addEventListener('click', () => {
+                elements.settingsPanel.classList.toggle('active');
+            });
+
+            // Save Key
+            elements.saveKeyBtn.addEventListener('click', saveApiKey);
+            
+            // Search button and Enter key trigger search
+            elements.searchBtn.addEventListener('click', fetchWeather);
+            elements.citySearchInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') fetchWeather();
+            });
+
+            // Switch behavior
+            elements.demoModeSwitch.addEventListener('change', () => {
+                fetchWeather();
+            });
+
+            // Quick chips
+            elements.quickCities.addEventListener('click', (e) => {
+                const chip = e.target.closest('.city-chip');
+                if (chip) {
+                    const city = chip.dataset.city;
+                    elements.citySearchInput.value = city;
+                    fetchWeather();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
